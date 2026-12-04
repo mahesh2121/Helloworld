@@ -1,0 +1,17 @@
+# Lightweight Control-Plane-Only Override for Low-RAM Laptops & Fast CI
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.mock.yml up -d
+#
+# Disables Docker sidecar spawning for Cloud Run, Cloud SQL, GKE, BigQuery, and Kafka.
+# All Terraform & Terragrunt CRUD operations still succeed immediately in memory/hybrid store!
+
+services:
+  floci-gcp:
+    environment:
+      FLOCI_GCP_STORAGE_MODE: memory
+      FLOCI_GCP_SERVICES_CLOUDRUN_MOCK: "true"
+      FLOCI_GCP_SERVICES_CLOUDSQL_MOCK: "true"
+      FLOCI_GCP_SERVICES_GKE_MOCK: "true"
+      FLOCI_GCP_SERVICES_BIGQUERY_MOCK: "true"
+      FLOCI_GCP_SERVICES_KAFKA_MOCK: "true"
+      FLOCI_GCP_SERVICES_COMPUTE_MOCK: "true"

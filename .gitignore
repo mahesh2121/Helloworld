@@ -1,0 +1,34 @@
+# Terraform & Terragrunt artifacts
+**/.terraform/
+**/.terraform.lock.hcl
+**/.terragrunt-cache/
+**/.terragrunt-stack/
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfplan
+**/crash.log
+**/crash.*.log
+**/override.tf
+**/override.tf.json
+**/*_override.tf
+**/*_override.tf.json
+**/.terraformrc
+**/terraform.rc
+**/*.auto.tfvars
+!**/example.auto.tfvars
+
+# Generated files by Terragrunt
+**/provider.tf
+**/backend.tf
+
+# Floci local persistence data
+data/
+.floci-data/
+
+# Local caches & OS files
+.plugin-cache/
+.DS_Store
+*.swp
+*.swo
+__pycache__/
+*.pyc
