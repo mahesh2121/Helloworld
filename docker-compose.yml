@@ -1,0 +1,62 @@
+# Full Local Floci-GCP Setup (Docker-backed Cloud Run, Cloud SQL, GKE, BigQuery, Kafka)
+# Usage:
+#   docker compose up -d
+#   docker compose --profile ui up -d   # Also starts optional Floci Web UI on :4500
+
+services:
+  floci-gcp:
+    image: floci/floci-gcp:latest
+    container_name: floci-gcp
+    ports:
+      - "4588:4588"
+      # GKE k3s API servers (when FLOCI_GCP_SERVICES_GKE_MOCK=false)
+      - "6550-6560:6550-6560"
+    volumes:
+      - ./data:/app/data
+      # Enables Docker-backed sidecars: Cloud Run, Cloud SQL, GKE (k3s), BigQuery (DuckDB), Managed Kafka
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      FLOCI_GCP_PORT: "4588"
+      FLOCI_GCP_DEFAULT_PROJECT_ID: floci-local
+      FLOCI_GCP_HOSTNAME: floci-gcp
+      FLOCI_GCP_BASE_URL: http://localhost:4588
+      # Persist state across restarts (memory | persistent | hybrid | wal)
+      FLOCI_GCP_STORAGE_MODE: hybrid
+      FLOCI_GCP_STORAGE_PERSISTENT_PATH: /app/data
+      # Attach spawned sidecars to this Compose network
+      FLOCI_GCP_SERVICES_DOCKER_NETWORK: floci_gcp_net
+      # Cloud Run friendly local routing suffix
+      FLOCI_GCP_SERVICES_CLOUDRUN_EXECUTION_URL_HOST_SUFFIX: localhost.floci.io
+      # Set to "enforce" in Project 45 to test GCS IAM allow-policy enforcement
+      FLOCI_GCP_SERVICES_IAM_AUTHORIZATION_MODE: permissive
+    networks:
+      floci_gcp_net:
+        aliases:
+          - floci-gcp
+          - localhost.floci.io
+          - container.localhost.floci.io
+          - container.floci-gcp
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:4588/storage/v1/b?project=floci-local >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  floci-ui:
+    image: floci/floci-ui:latest
+    container_name: floci-ui
+    profiles: ["ui"]
+    ports:
+      - "4500:4500"
+    environment:
+      FLOCI_GCP_URL: http://floci-gcp:4588
+    depends_on:
+      floci-gcp:
+        condition: service_healthy
+    networks:
+      - floci_gcp_net
+
+networks:
+  floci_gcp_net:
+    name: floci_gcp_net
+    driver: bridge

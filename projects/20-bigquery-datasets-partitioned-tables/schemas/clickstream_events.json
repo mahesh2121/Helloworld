@@ -1,0 +1,7 @@
+[
+  { "name": "occurred_at", "type": "TIMESTAMP", "mode": "REQUIRED", "description": "Event timestamp used for DAY partitioning" },
+  { "name": "tenant_id",   "type": "STRING",    "mode": "REQUIRED", "description": "Primary clustering key" },
+  { "name": "event_type",  "type": "STRING",    "mode": "REQUIRED", "description": "Secondary clustering key" },
+  { "name": "user_id",     "type": "STRING",    "mode": "NULLABLE" },
+  { "name": "amount_usd",  "type": "FLOAT64",   "mode": "NULLABLE" }
+]
